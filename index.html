@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimpanLink - Simpan Teks & Link</title>
+  <style>
+    * {box-sizing: border-box; font-family: "Poppins", sans-serif;}
+    body {
+      background: #0e1117;
+      color: #eaeaea;
+      margin: 0; padding: 0;
+      display: flex; flex-direction: column;
+      align-items: center; min-height: 100vh;
+    }
+    header {
+      width: 100%; text-align: center;
+      padding: 1rem 0; font-size: 1.5rem; font-weight: bold;
+      background: #161b22; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    main {
+      width: 95%; max-width: 600px;
+      background: #161b22; padding: 20px;
+      border-radius: 12px; margin-top: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+    input, textarea {
+      width: 100%; background: #0e1117; border: 1px solid #30363d;
+      color: #fff; padding: 10px; border-radius: 8px;
+      margin-bottom: 10px; font-size: 0.95rem;
+    }
+    button {
+      width: 100%; background: #238636; color: white;
+      border: none; padding: 10px; border-radius: 8px;
+      font-size: 1rem; cursor: pointer; transition: 0.2s;
+    }
+    button:hover { background: #2ea043; }
+    .note {
+      background: #0d1117; border: 1px solid #30363d;
+      padding: 10px; border-radius: 8px; margin-bottom: 10px;
+    }
+    a.note-link {
+      color: #58a6ff; text-decoration: none;
+    }
+    footer {
+      margin-top: auto; padding: 10px; text-align: center;
+      font-size: 0.8rem; color: #8b949e;
+    }
+  </style>
+</head>
+<body>
+  <header>SimpanLink 📘</header>
+
+  <main>
+    <h2>Buat Catatan Baru</h2>
+    <input type="text" id="judul" placeholder="Judul / Nama Catatan">
+    <textarea id="isi" rows="5" placeholder="Tulis teks atau link di sini..."></textarea>
+    <button onclick="buatCatatan()">💾 Simpan Catatan</button>
+
+    <hr style="margin:20px 0; border: 1px solid #30363d;">
+
+    <h2>Daftar Catatan</h2>
+    <div id="daftar"></div>
+  </main>
+
+  <footer>© 2025 SimpanLink by You — Simple & Modern Storage</footer>
+
+  <script>
+    // Ambil data dari localStorage
+    let catatan = JSON.parse(localStorage.getItem("catatan")) || [];
+
+    function buatCatatan() {
+      const judul = document.getElementById("judul").value.trim();
+      const isi = document.getElementById("isi").value.trim();
+
+      if (!judul || !isi) {
+        alert("Isi judul dan teks/link dulu!");
+        return;
+      }
+
+      const id = Date.now();
+      const dataBaru = { id, judul, isi };
+      catatan.push(dataBaru);
+      localStorage.setItem("catatan", JSON.stringify(catatan));
+
+      // Kosongkan input setelah buat
+      document.getElementById("judul").value = "";
+      document.getElementById("isi").value = "";
+
+      tampilkanCatatan();
+      alert("Catatan berhasil disimpan!");
+    }
+
+    function tampilkanCatatan() {
+      const daftar = document.getElementById("daftar");
+      daftar.innerHTML = "";
+
+      if (catatan.length === 0) {
+        daftar.innerHTML = "<p>Belum ada catatan disimpan.</p>";
+        return;
+      }
+
+      catatan.slice().reverse().forEach(note => {
+        const div = document.createElement("div");
+        div.className = "note";
+        div.innerHTML = `
+          <strong>${note.judul}</strong><br>
+          <a href="#" class="note-link" onclick="lihatCatatan(${note.id})">Lihat catatan</a>
+        `;
+        daftar.appendChild(div);
+      });
+    }
+
+    function lihatCatatan(id) {
+      const note = catatan.find(n => n.id === id);
+      if (!note) return alert("Catatan tidak ditemukan.");
+
+      const konfirmasi = confirm(`Judul: ${note.judul}\n\nLihat isi catatan ini?`);
+      if (konfirmasi) {
+        alert(`📘 ${note.judul}\n\n${note.isi}`);
+      }
+    }
+
+    tampilkanCatatan();
+  </script>
+</body>
+</html>
